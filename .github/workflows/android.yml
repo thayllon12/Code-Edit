@@ -31,8 +31,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "stable"
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk
       - name: Configure Android NDK
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - name: Build MCP server for Android
