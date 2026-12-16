@@ -44,12 +44,11 @@ class AiAssistantActivity : Activity() {
         window.navigationBarColor = Color.rgb(10, 10, 12)
         loadConfig()
         createNotificationChannel()
-        if (intent.getBooleanExtra("settings_only", false)) {
-            showSettings()
-            finish()
-            return
-        }
         buildChat()
+        if (intent.getBooleanExtra("settings_only", false)) showSettings()
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 701)
+        }
     }
 
     private fun buildChat() {
