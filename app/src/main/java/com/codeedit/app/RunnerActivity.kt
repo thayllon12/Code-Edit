@@ -6,14 +6,11 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.widget.*
+import java.util.concurrent.Executors
 
 class RunnerActivity : Activity() {
-    external fun nativeRunLuau(source: String): String
-
-    companion object {
-        init { System.loadLibrary("code_edit_core") }
-    }
-
+    external fun nativeRunLuau(source: String)
+    private val worker = Executors.newSingleThreadExecutor()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,11 +44,28 @@ class RunnerActivity : Activity() {
             setTextColor(Color.WHITE)
             setPadding(dp(14), dp(13), dp(14), dp(13))
             setBackgroundColor(Color.rgb(218, 24, 32))
-            setOnClickListener { output.text = nativeRunLuau(source) }
+            setOnClickListener {
+                isEnabled = false
+                text = "RUNNING..."
+                output.text = "Executing Luau..."
+                worker.execute {
+                    val result = nativeRunLuau(source)
+                    runOnUiThread {
+                        output.text = result
+                        isEnabled = true
+                        text = "RUN LUAU"
+                    }
+                }
+            }
         }
         root.addView(title)
         root.addView(output, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(run)
         setContentView(root)
+    }
+
+    override fun onDestroy() {
+        worker.shutdownNow()
+        super.onDestroy()
     }
 }
