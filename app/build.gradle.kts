@@ -3,6 +3,7 @@ import org.gradle.api.tasks.Exec
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python") version "16.1.0"
 }
 
 android {
@@ -12,8 +13,9 @@ android {
         applicationId = "com.codeedit.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+        ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
@@ -21,10 +23,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
+
+chaquopy {
+    defaultConfig { version = "3.11" }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("org.mozilla:rhino:1.7.15")
 }
 
 val buildRust by tasks.registering(Exec::class) {
