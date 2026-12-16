@@ -37,6 +37,12 @@ dependencies {
 
 val buildRust by tasks.registering(Exec::class) {
     workingDir = rootProject.projectDir
-    commandLine("cargo", "ndk", "-t", "arm64-v8a", "-o", "app/src/main/jniLibs", "build", "--release", "-p", "code-edit-core")
+    commandLine("bash", "-lc", """
+        set -e
+        export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+        cargo build --release --target aarch64-linux-android -p code-edit-core
+        mkdir -p app/src/main/jniLibs/arm64-v8a
+        cp target/aarch64-linux-android/release/libcode_edit_core.so app/src/main/jniLibs/arm64-v8a/libcode_edit_core.so
+    """.trimIndent())
 }
 tasks.named("preBuild").configure { dependsOn(buildRust) }
