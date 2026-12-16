@@ -110,7 +110,7 @@ class AiAssistantActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(composer)
         setContentView(root)
-        if (editorContext.isNotBlank()) {\n            history.put(JSONObject().put("role", "system").put("content", "You are the coding assistant inside Code Edit. The active file is $editorFile. Use this editor content as context, but do not assume it is the entire project:\\n\\n$editorContext"))\n        }\n        addMessage("assistant", "Code Edit AI is ready. The current editor content can be used as context. Open SETUP to configure OpenAI or Anthropic.")
+        addMessage("assistant", "Code Edit AI is ready. The current editor content can be used as context. Open SETUP to configure OpenAI or Anthropic.")
         if (apiKey.isBlank()) showSettings()
     }
 
@@ -261,25 +261,41 @@ class AiAssistantActivity : Activity() {
                 setRequestProperty("anthropic-version", "2023-06-01")
             }
         }
+        val systemPrompt = if (editorContext.isBlank()) {
+            "You are the coding assistant inside Code Edit. Give accurate, practical programming help."
+        } else {
+            "You are the coding assistant inside Code Edit. The active file is $editorFile. Treat this as editor context, not the whole project.\n\n$editorContext"
+        }
         val body = if (provider == "OpenAI") {
-            JSONObject().put("model", model).put("messages", history)
+            val messages = JSONArray().put(JSONObject().put("role", "system").put("content", systemPrompt))
+            for (i in 0 until history.length()) messages.put(history.getJSONObject(i))
+            JSONObject().put("model", model).put("messages", messages)
         } else {
             val messages = JSONArray()
             for (i in 0 until history.length()) {
                 val item = history.getJSONObject(i)
-                messages.put(JSONObject().put("role", item.getString("role")).put("content", item.getString("content")))
+                val role = item.optString("role")
+                if (role == "user" || role == "assistant") {
+                    messages.put(JSONObject().put("role", role).put("content", item.getString("content")))
+                }
             }
-            JSONObject().put("model", model).put("max_tokens", 2048).put("messages", messages)
+            JSONObject().put("model", model).put("max_tokens", 2048)
+                .put("system", systemPrompt).put("messages", messages)
         }
         connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-        val response = (if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream).bufferedReader().use { it.readText() }
-        if (connection.responseCode !in 200..299) {
+        val code = connection.responseCode
+        val response = (if (code in 200..299) connection.inputStream else connection.errorStream)
+            .bufferedReader().use { it.readText() }
+        if (code !in 200..299) {
             val detail = runCatching { JSONObject(response).optJSONObject("error")?.optString("message") }.getOrNull()
-            throw IllegalStateException(detail?.takeIf { !it.isNullOrBlank() } ?: "HTTP ${connection.responseCode}")
+            throw IllegalStateException(detail?.takeIf { !it.isNullOrBlank() } ?: "HTTP $code")
         }
         val json = JSONObject(response)
-        return if (provider == "OpenAI") json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
-        else json.getJSONArray("content").getJSONObject(0).getString("text")
+        return if (provider == "OpenAI") {
+            json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
+        } else {
+            json.getJSONArray("content").getJSONObject(0).getString("text")
+        }
     }
 
     private fun createNotificationChannel() {
