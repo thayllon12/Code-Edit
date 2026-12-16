@@ -25,11 +25,31 @@ class MainActivity : Activity() {
     private var activeDocument = 0
     private var applyingHighlight = false
 
-    external fun nativeVersion(): String
+    external fun safeNativeVersion(): String
     external fun nativeNormalizeIndent(text: String): String
     external fun nativeCountLines(text: String): Int
 
-    companion object { init { System.loadLibrary("code_edit_core") } }
+    companion object {
+        val nativeAvailable: Boolean = runCatching {
+            System.loadLibrary("code_edit_core")
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun safeNativeVersion(): String =
+        if (nativeAvailable) runCatching { nativeVersion() }.getOrDefault("Kotlin fallback")
+        else "Kotlin fallback"
+
+    private fun safeNormalizeIndent(text: String): String =
+        if (nativeAvailable) runCatching { nativeNormalizeIndent(text) }.getOrElse { normalizeIndentFallback(text) }
+        else normalizeIndentFallback(text)
+
+    private fun normalizeIndentFallback(text: String): String =
+        text.lineSequence().map { it.trimEnd(' ', '\\t') }.joinToString("\\n")
+
+    private fun safeCountLines(text: String): Int =
+        if (nativeAvailable) runCatching { nativeCountLines(text) }.getOrDefault(text.lines().size.coerceAtLeast(1))
+        else text.lines().size.coerceAtLeast(1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +85,7 @@ class MainActivity : Activity() {
         top.addView(toolButton("SAVE") { saveDocument() })
         top.addView(toolButton("⋮") { anchor ->
             val popup = PopupMenu(this, anchor)
-            popup.menu.add("Normalize whitespace").setOnMenuItemClickListener { editor.setText(nativeNormalizeIndent(editor.text.toString())); true }
+            popup.menu.add("Normalize whitespace").setOnMenuItemClickListener { editor.setText(safeNormalizeIndent(editor.text.toString())); true }
             popup.menu.add("Select all").setOnMenuItemClickListener { editor.selectAll(); true }
             popup.menu.add("Run current file").setOnMenuItemClickListener { runCode(); true }
             popup.menu.add("AI settings").setOnMenuItemClickListener { openAssistant(true); true }
@@ -192,7 +212,7 @@ class MainActivity : Activity() {
 
     private fun updateLineNumbers() {
         if (!::editor.isInitialized || !::lineNumbers.isInitialized) return
-        lineNumbers.text = (1..nativeCountLines(editor.text.toString()).coerceAtLeast(1)).joinToString("\n")
+        lineNumbers.text = (1..safeCountLines(editor.text.toString()).coerceAtLeast(1)).joinToString("\n")
     }
 
     private fun openAssistant(settingsOnly: Boolean) {
