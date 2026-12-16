@@ -32,6 +32,8 @@ jobs:
         run: cargo install cargo-ndk
       - name: Configure Android NDK
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Check MCP server
+        run: cargo check --release -p code-edit-mcp
       - name: Build debug APK
         run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
