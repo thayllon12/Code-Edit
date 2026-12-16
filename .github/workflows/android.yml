@@ -67,13 +67,19 @@ jobs:
           done
           TOKEN="$(sed -n 's/^CODE_EDIT_MCP_TOKEN=//p' /tmp/code-edit-mcp.log | head -n1)"
           test -n "$TOKEN"
+          test "${#TOKEN}" -eq 64
           CODE="$(curl -s -o /tmp/mcp-unauthorized.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' http://127.0.0.1:8787/mcp)"
           test "$CODE" = "401"
           curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"CI smoke test","version":"1"}}}' http://127.0.0.1:8787/mcp >/tmp/mcp-init.json
           python -c "import json; d=json.load(open('/tmp/mcp-init.json')); assert d['result']['serverInfo']['name']=='code-edit-mcp'"
           curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}' http://127.0.0.1:8787/mcp >/tmp/mcp-tools.json
           python -c "import json; d=json.load(open('/tmp/mcp-tools.json')); names={x['name'] for x in d['result']['tools']}; assert {'project.list_files','project.read_file','project.write_file','project.search_text'} <= names"
-          echo "MCP auth, initialize and tools/list smoke tests passed."
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"project.write_file","arguments":{"path":"smoke.txt","content":"Code Edit MCP works"}}}' http://127.0.0.1:8787/mcp >/tmp/mcp-write.json
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"project.read_file","arguments":{"path":"smoke.txt"}}}' http://127.0.0.1:8787/mcp >/tmp/mcp-read.json
+          python -c "import json; d=json.load(open('/tmp/mcp-read.json')); assert 'Code Edit MCP works' in d['result']['content'][0]['text']"
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"project.read_file","arguments":{"path":"../etc/passwd"}}}' http://127.0.0.1:8787/mcp >/tmp/mcp-traversal.json
+          python -c "import json; d=json.load(open('/tmp/mcp-traversal.json')); assert d['result']['isError'] is True"
+          echo "MCP auth, initialize, discovery, read/write and path traversal tests passed."
       - name: Build debug APK
         run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
