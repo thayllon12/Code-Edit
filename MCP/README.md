@@ -1,13 +1,39 @@
-# Code Edit MCP
+# Code Edit MCP Dev
 
-The MCP integration is a separate Rust process intended for Claude Desktop and compatible MCP clients over stdio. The Android app remains the editor and owns its API credentials; secrets are never passed to the MCP process.
+A standalone Rust MCP server for local coding workflows. It speaks JSON-RPC over stdio and can be launched by Claude Desktop and other local MCP-compatible clients.
 
-Planned MCP tools:
-- code_edit.get_active_document
-- code_edit.replace_selection (requires user confirmation)
-- code_edit.list_open_files
-- code_edit.run_luau
+## Build
 
-GPT integrations that require remote MCP need a reachable HTTPS Streamable HTTP endpoint. A local Android server is not automatically reachable from ChatGPT cloud; remote access requires an authenticated relay or tunnel and explicit user consent.
+\`\`\`bash
+cargo build --release -p code-edit-mcp
+\`\`\`
 
-This document defines the connection architecture. The MCP server and authenticated Android bridge are still separate implementation milestones.
+## Claude Desktop configuration
+
+Set the executable path and the project directory. The server only reads and writes files under \`CODE_EDIT_WORKSPACE\`.
+
+\`\`\`json
+{
+  "mcpServers": {
+    "code-edit-dev": {
+      "command": "/absolute/path/to/code-edit-mcp",
+      "env": {
+        "CODE_EDIT_WORKSPACE": "/absolute/path/to/project"
+      }
+    }
+  }
+}
+\`\`\`
+
+## Available tools
+
+- \`project.list_files\`: list project files, excluding hidden folders and build outputs.
+- \`project.read_file\`: read a UTF-8 file up to 2 MiB.
+- \`project.write_file\`: create or replace a UTF-8 file up to 2 MiB.
+- \`project.search_text\`: search literal text and return file/line matches.
+
+Paths are constrained to the configured workspace. Symlinks are skipped during listing, and path traversal is rejected. Keep the workspace scoped to the project you intend the AI to access. The MCP client should ask for confirmation before writing files.
+
+## GPT / remote MCP
+
+This build uses local stdio transport, which is suitable for local desktop clients. A cloud-hosted GPT connection requires a separately deployed HTTPS Streamable HTTP endpoint or authenticated relay. The Android app does not expose its API keys or local files to the network.
