@@ -93,9 +93,9 @@ class McpActivity : Activity() {
                 val ready = java.util.concurrent.CountDownLatch(1)
                 Thread {
                     process.inputStream.bufferedReader().forEachLine { line ->
-                        log(line)
                         if (line.startsWith("CODE_EDIT_MCP_TOKEN=")) {
                             token = line.substringAfter('=').trim()
+                            log("CODE_EDIT_MCP_TOKEN=[hidden]")
                             ready.countDown()
                             runOnUiThread { tokenView.text = "Access token: generated (hidden)"; status.text = "Status: local MCP online" }
                         }
