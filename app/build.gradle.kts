@@ -1,9 +1,9 @@
+import org.gradle.api.tasks.Exec
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
-
-import org.gradle.api.tasks.Exec
 
 android {
     namespace = "com.codeedit.app"
