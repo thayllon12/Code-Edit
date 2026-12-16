@@ -258,10 +258,15 @@ class MainActivity : Activity() {
                 editable.setSpan(CodeSyntaxSpan(color), match.range.first, match.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        paint(Regex("""("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')"""), Color.rgb(120, 205, 145))
-        paint(Regex("(--.*|//.*|#.*)"), Color.rgb(112, 120, 132))
         paint(Regex("\\b(?:$keywordSet)\\b"), Color.rgb(255, 92, 102))
         paint(Regex("\\b\\d+(?:\\.\\d+)?\\b"), Color.rgb(215, 165, 255))
+        paint(Regex("""("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')"""), Color.rgb(120, 205, 145))
+        val commentPattern = when (extension) {
+            "lua", "luau", "rs" -> Regex("--.*")
+            "py", "sh", "yaml", "yml" -> Regex("#.*")
+            else -> Regex("//.*")
+        }
+        paint(commentPattern, Color.rgb(112, 120, 132))
         applyingHighlight = false
     }
 
@@ -272,7 +277,9 @@ class MainActivity : Activity() {
     }
 
     private fun openAssistant(settingsOnly: Boolean) {
-        val selected = editor.text.subSequence(editor.selectionStart.coerceAtLeast(0), editor.selectionEnd.coerceAtLeast(0)).toString()
+        val selectionStart = minOf(editor.selectionStart, editor.selectionEnd).coerceAtLeast(0)
+        val selectionEnd = maxOf(editor.selectionStart, editor.selectionEnd).coerceAtLeast(selectionStart)
+        val selected = editor.text.subSequence(selectionStart, selectionEnd).toString()
         val context = if (selected.isNotBlank()) selected else editor.text.toString()
         startActivity(Intent(this, AiAssistantActivity::class.java)
             .putExtra("settings_only", settingsOnly)
@@ -281,6 +288,11 @@ class MainActivity : Activity() {
     }
 
     private fun runLuau() {
+        val extension = documents[activeDocument].name.substringAfterLast('.', "").lowercase()
+        if (extension != "lua" && extension != "luau") {
+            Toast.makeText(this, "The embedded runtime currently supports Luau files only.", Toast.LENGTH_LONG).show()
+            return
+        }
         startActivity(Intent(this, RunnerActivity::class.java)
             .putExtra("source", editor.text.toString())
             .putExtra("file", documents[activeDocument].name))
