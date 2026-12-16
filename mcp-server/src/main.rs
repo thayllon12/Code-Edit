@@ -217,7 +217,8 @@ async fn mcp(
         "tools/call" => {
             let params = message.get("params").cloned().unwrap_or(Value::Null);
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
-            let args = params.get("arguments").unwrap_or(&Value::Null);
+            let empty_arguments = Value::Null;
+            let args = params.get("arguments").unwrap_or(&empty_arguments);
             match call_tool(&state.root, name, args) {
                 Ok(text) => json!({ "content": [{ "type": "text", "text": text }], "isError": false }),
                 Err(error) => json!({ "content": [{ "type": "text", "text": error }], "isError": true })
