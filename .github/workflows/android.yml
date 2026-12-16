@@ -50,8 +50,28 @@ jobs:
           export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           GOOS=android GOARCH=arm64 CGO_ENABLED=1 CC="$NDK_BIN/aarch64-linux-android26-clang" go build -a -installsuffix cgo -trimpath -ldflags="-s -w -extldflags=-Wl,-z,max-page-size=16384" -o "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/libcloudflared.so" ./cmd/cloudflared
           chmod 755 "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/libcloudflared.so"
-      - name: Check MCP server for host
-        run: cargo check --release -p code-edit-mcp
+      - name: Test MCP server on host
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release -p code-edit-mcp
+          mkdir -p /tmp/code-edit-mcp-test
+          CODE_EDIT_WORKSPACE=/tmp/code-edit-mcp-test ./target/release/code-edit-mcp >/tmp/code-edit-mcp.log 2>&1 &
+          MCP_PID=$!
+          trap 'kill "$MCP_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8787/health >/dev/null; then break; fi
+            sleep 0.25
+          done
+          TOKEN="$(sed -n 's/^CODE_EDIT_MCP_TOKEN=//p' /tmp/code-edit-mcp.log | head -n1)"
+          test -n "$TOKEN"
+          CODE="$(curl -s -o /tmp/mcp-unauthorized.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' http://127.0.0.1:8787/mcp)"
+          test "$CODE" = "401"
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"CI smoke test","version":"1"}}}' http://127.0.0.1:8787/mcp >/tmp/mcp-init.json
+          python -c "import json; d=json.load(open('/tmp/mcp-init.json')); assert d['result']['serverInfo']['name']=='code-edit-mcp'"
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":3,"method":"tools/list","params":{}}' http://127.0.0.1:8787/mcp >/tmp/mcp-tools.json
+          python -c "import json; d=json.load(open('/tmp/mcp-tools.json')); names={x['name'] for x in d['result']['tools']}; assert {'project.list_files','project.read_file','project.write_file','project.search_text'} <= names"
+          echo "MCP auth, initialize and tools/list smoke tests passed."
       - name: Build debug APK
         run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
