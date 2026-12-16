@@ -125,7 +125,7 @@ class McpActivity : Activity() {
             } catch (error: Throwable) {
                 log("ERROR: ${error.message}")
                 runOnUiThread { status.text = "Status: failed"; startButton.isEnabled = true }
-                stopMcp()
+                runOnUiThread { stopMcp() }
             }
         }
     }
