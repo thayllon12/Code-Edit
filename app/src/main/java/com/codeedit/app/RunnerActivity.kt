@@ -9,7 +9,7 @@ import android.widget.*
 import java.util.concurrent.Executors
 
 class RunnerActivity : Activity() {
-    external fun nativeRunLuau(source: String)
+    external fun nativeRunLuau(source: String): String
     private val worker = Executors.newSingleThreadExecutor()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
