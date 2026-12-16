@@ -34,7 +34,7 @@ class AiAssistantActivity : Activity() {
     private var provider = "OpenAI"
     private var model = "gpt-4o-mini"
     private var apiKey = ""
-    private val history = JSONArray()
+    private val history = JSONArray()\n    private var editorContext = ""\n    private var editorFile = ""
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -110,7 +110,7 @@ class AiAssistantActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(composer)
         setContentView(root)
-        addMessage("assistant", "Code Edit AI is ready. Open SETUP to configure OpenAI or Anthropic.")
+        if (editorContext.isNotBlank()) {\n            history.put(JSONObject().put("role", "system").put("content", "You are the coding assistant inside Code Edit. The active file is $editorFile. Use this editor content as context, but do not assume it is the entire project:\\n\\n$editorContext"))\n        }\n        addMessage("assistant", "Code Edit AI is ready. The current editor content can be used as context. Open SETUP to configure OpenAI or Anthropic.")
         if (apiKey.isBlank()) showSettings()
     }
 
