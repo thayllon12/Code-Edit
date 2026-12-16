@@ -258,7 +258,7 @@ class MainActivity : Activity() {
                 editable.setSpan(CodeSyntaxSpan(color), match.range.first, match.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        paint(Regex(""([^"\\\\]|\\\\.)*"|'([^'\\\\]|\\\\.)*'"), Color.rgb(120, 205, 145))
+        paint(Regex("""("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')"""), Color.rgb(120, 205, 145))
         paint(Regex("(--.*|//.*|#.*)"), Color.rgb(112, 120, 132))
         paint(Regex("\\b(?:$keywordSet)\\b"), Color.rgb(255, 92, 102))
         paint(Regex("\\b\\d+(?:\\.\\d+)?\\b"), Color.rgb(215, 165, 255))
