@@ -39,8 +39,23 @@ val buildRust by tasks.registering(Exec::class) {
     workingDir = rootProject.projectDir
     commandLine("bash", "-lc", """
         set -e
-        export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+        export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="${'/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
         export CC_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+        cargo build --release --target aarch64-linux-android -p code-edit-core
+        mkdir -p app/src/main/jniLibs/arm64-v8a
+        cp target/aarch64-linux-android/release/libcode_edit_core.so app/src/main/jniLibs/arm64-v8a/libcode_edit_core.so
+    """.trimIndent())
+}
+tasks.named("preBuild").configure { dependsOn(buildRust) }
+}ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+        export CC_aarch64_linux_android="${'/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+        cargo build --release --target aarch64-linux-android -p code-edit-core
+        mkdir -p app/src/main/jniLibs/arm64-v8a
+        cp target/aarch64-linux-android/release/libcode_edit_core.so app/src/main/jniLibs/arm64-v8a/libcode_edit_core.so
+    """.trimIndent())
+}
+tasks.named("preBuild").configure { dependsOn(buildRust) }
+}ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
         cargo build --release --target aarch64-linux-android -p code-edit-core
         mkdir -p app/src/main/jniLibs/arm64-v8a
         cp target/aarch64-linux-android/release/libcode_edit_core.so app/src/main/jniLibs/arm64-v8a/libcode_edit_core.so
