@@ -98,6 +98,8 @@ class McpActivity : Activity() {
                             log("CODE_EDIT_MCP_TOKEN=[hidden]")
                             ready.countDown()
                             runOnUiThread { tokenView.text = "Access token: generated (hidden)"; status.text = "Status: local MCP online" }
+                        } else {
+                            log(line)
                         }
                     }
                 }.start()
