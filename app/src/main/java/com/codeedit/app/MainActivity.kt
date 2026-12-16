@@ -45,7 +45,7 @@ class MainActivity : Activity() {
         else normalizeIndentFallback(text)
 
     private fun normalizeIndentFallback(text: String): String =
-        text.lineSequence().map { it.trimEnd(' ', '\\t') }.joinToString("\\n")
+        text.lineSequence().map { it.trimEnd(' ', '\t') }.joinToString("\n")
 
     private fun safeCountLines(text: String): Int =
         if (nativeAvailable) runCatching { nativeCountLines(text) }.getOrDefault(text.lines().size.coerceAtLeast(1))
