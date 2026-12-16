@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private var activeDocument = 0
     private var applyingHighlight = false
 
-    external fun safeNativeVersion(): String
+    external fun nativeVersion(): String
     external fun nativeNormalizeIndent(text: String): String
     external fun nativeCountLines(text: String): Int
 
