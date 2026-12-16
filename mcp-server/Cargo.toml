@@ -1,0 +1,12 @@
+[package]
+name = "code-edit-mcp"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "code-edit-mcp"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+mlua = { version = "0.10", features = ["luau", "vendored"] }
