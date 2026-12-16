@@ -43,6 +43,8 @@ val buildRust by tasks.registering(Exec::class) {
         "export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang; " +
         "export CC_aarch64_linux_android=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang; " +
         "export CXX_aarch64_linux_android=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++; " +
+        "export AR_aarch64_linux_android=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar; " +
+        "export AR=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar; " +
         "export CXX=\$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++; " +
         "cargo build --release --target aarch64-linux-android -p code-edit-core; " +
         "mkdir -p app/src/main/jniLibs/arm64-v8a; " +
