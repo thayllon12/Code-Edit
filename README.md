@@ -1,24 +1,28 @@
 # Code Edit
 
-A mobile-first Android code and text editor with a Rust core and a native Android interface.
+Mobile-first code and text editor for Android, with a Rust-powered core.
 
-## Current implementation
+## Modules
 
-- Native Android interface (no WebView)
-- Rust JNI core for line counting and whitespace cleanup
-- Multi-document tabs in the editor
-- Open and save files through Android's Storage Access Framework
-- Basic syntax coloring for Lua/Luau, Rust, Python, JavaScript/TypeScript and JSON
-- Embedded Luau execution through the Rust core
-- OpenAI and Anthropic chat providers with user-selected model IDs
-- API keys encrypted with Android Keystore (AES-GCM)
-- AI response notifications
-- AI requests can include the selected text or active editor content as context
-- Code Edit MCP Dev stdio server in `mcp-server/`
+- `app/`: native Android application (Kotlin platform UI, no WebView)
+- `rust-core/`: Rust JNI core and embedded Luau runtime
+- `mcp-server/`: authenticated HTTP MCP server for project tools
+- `scripts/start-mcp-tunnel.sh`: starts MCP and creates a free random Cloudflare Quick Tunnel
 
-## Build the Android app
+## MCP quick start
 
-Requirements: JDK 17, Android SDK 35, Android NDK 27.2.12479018, Rust stable, and cargo-ndk.
+Install Rust and `cloudflared`, then run:
+
+```bash
+chmod +x scripts/start-mcp-tunnel.sh
+./scripts/start-mcp-tunnel.sh
+```
+
+The script creates a temporary random HTTPS `trycloudflare.com` URL and the MCP endpoint is `/mcp`. The MCP server generates a fresh bearer token at startup. Keep that token secret. The tunnel is free but temporary and intended for development.
+
+## Android build
+
+Requirements: JDK 17, Android SDK 35, Android NDK 27.2.12479018, Rust stable and cargo-ndk.
 
 ```bash
 rustup target add aarch64-linux-android
@@ -26,12 +30,4 @@ cargo install cargo-ndk
 gradle :app:assembleDebug
 ```
 
-The Android APK currently targets ARM64.
-
-## MCP Dev server
-
-See [MCP/README.md](MCP/README.md). The standalone Rust server provides local MCP tools for listing, reading, and writing project files over stdio.
-
-## Runtime support
-
-Luau is currently embedded and runnable in the app. Other language names receive syntax coloring, but they are not yet executable runtimes. Each additional runtime needs its own Android-compatible engine or compiler integration; the editor will not falsely report unsupported languages as executed.
+The current Android runtime embeds Luau only. Other languages need their own runtimes/compilers and are not falsely reported as supported yet.
