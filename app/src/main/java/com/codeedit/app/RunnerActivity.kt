@@ -16,6 +16,11 @@ import org.mozilla.javascript.Undefined
 import java.util.concurrent.Executors
 
 class RunnerActivity : Activity() {
+    private val nativeAvailable: Boolean = runCatching {
+        System.loadLibrary("code_edit_core")
+        true
+    }.getOrDefault(false)
+
     external fun nativeRunLuau(source: String): String
     private val worker = Executors.newSingleThreadExecutor()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -54,7 +59,7 @@ class RunnerActivity : Activity() {
                 worker.execute {
                     val result = runCatching {
                         when (language) {
-                            "LUAU" -> nativeRunLuau(source)
+                            "LUAU" -> if (nativeAvailable) nativeRunLuau(source) else "Luau runtime unavailable: native core could not be loaded."
                             "JAVASCRIPT" -> runJavaScript(source)
                             "PYTHON" -> runPython(source)
                             else -> "Unsupported file extension: .$extension"
