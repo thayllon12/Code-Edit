@@ -48,6 +48,10 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(7), dp(10), dp(7))
             setBackgroundColor(Color.rgb(17, 17, 20))
         }
+        top.addView(ImageView(this).apply {
+            setImageResource(R.drawable.code_edit_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { rightMargin = dp(9) })
         val brand = TextView(this).apply {
             text = "CODE EDIT"
             textSize = 16f
