@@ -28,7 +28,6 @@ fn safe_path(root: &Path, relative: &str, must_exist: bool) -> Result<PathBuf, S
         Ok(resolved)
     } else {
         let parent = candidate.parent().ok_or("Invalid path")?;
-        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         let resolved_parent = parent.canonicalize().map_err(|e| e.to_string())?;
         if !resolved_parent.starts_with(root) { return Err("Path escapes the workspace.".into()); }
         Ok(candidate)
