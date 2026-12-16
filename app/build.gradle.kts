@@ -3,7 +3,7 @@ import org.gradle.api.tasks.Exec
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.chaquo.python") version "16.1.0"
+    id("com.chaquo.python") version "17.2.0"
 }
 
 android {
