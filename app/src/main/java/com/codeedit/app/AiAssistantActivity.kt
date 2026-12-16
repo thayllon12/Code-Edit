@@ -34,12 +34,16 @@ class AiAssistantActivity : Activity() {
     private var provider = "OpenAI"
     private var model = "gpt-4o-mini"
     private var apiKey = ""
-    private val history = JSONArray()\n    private var editorContext = ""\n    private var editorFile = ""
+    private val history = JSONArray()
+    private var editorContext = ""
+    private var editorFile = ""
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        editorContext = intent.getStringExtra("editor_context").orEmpty()
+        editorFile = intent.getStringExtra("editor_file").orEmpty()
         window.statusBarColor = Color.rgb(10, 10, 12)
         window.navigationBarColor = Color.rgb(10, 10, 12)
         loadConfig()
