@@ -67,7 +67,7 @@ class MainActivity : Activity() {
                 true
             }
             popup.menu.add("Run Luau").setOnMenuItemClickListener {
-                startActivity(Intent(this, RunnerActivity::class.java).putExtra("source", editor.text.toString()).putExtra("language", "luau"))
+                startActivity(Intent(this, RunnerActivity::class.java).putExtra("source", editor.text.toString()))
                 true
             }
             popup.menu.add("AI settings").setOnMenuItemClickListener {
