@@ -1,42 +1,37 @@
 # Code Edit
 
-A lightweight Android code and text editor with a native Android interface and a Rust-powered core.
+A mobile-first Android code and text editor with a Rust core and a native Android interface.
 
-## Current foundation
+## Current implementation
 
-- Native Android UI (no WebView)
-- Rust JNI library
-- Monospaced editing surface
-- Line number gutter
-- Save text files through Android's document picker
-- Whitespace normalization
-- ARM64 Android build configuration
+- Native Android interface (no WebView)
+- Rust JNI core for line counting and whitespace cleanup
+- Multi-document tabs in the editor
+- Open and save files through Android's Storage Access Framework
+- Basic syntax coloring for Lua/Luau, Rust, Python, JavaScript/TypeScript and JSON
+- Embedded Luau execution through the Rust core
+- OpenAI and Anthropic chat providers with user-selected model IDs
+- API keys encrypted with Android Keystore (AES-GCM)
+- AI response notifications
+- AI requests can include the selected text or active editor content as context
+- Code Edit MCP Dev stdio server in `mcp-server/`
 
-## Stack
+## Build the Android app
 
-- Rust core: `rust-core/`
-- Android application: `app/`
-- Kotlin is used only as the Android platform/UI bridge; editor utilities and core logic live in Rust.
-
-## Build requirements
-
-- JDK 17
-- Android SDK 35
-- Rust stable
-- Android NDK
-- `cargo-ndk`
-
-Install the Rust target and cargo-ndk:
+Requirements: JDK 17, Android SDK 35, Android NDK 27.2.12479018, Rust stable, and cargo-ndk.
 
 ```bash
 rustup target add aarch64-linux-android
 cargo install cargo-ndk
-```
-
-Build the APK:
-
-```bash
 gradle :app:assembleDebug
 ```
 
-The Rust build task produces the ARM64 JNI library before Android packaging.
+The Android APK currently targets ARM64.
+
+## MCP Dev server
+
+See [MCP/README.md](MCP/README.md). The standalone Rust server provides local MCP tools for listing, reading, and writing project files over stdio.
+
+## Runtime support
+
+Luau is currently embedded and runnable in the app. Other language names receive syntax coloring, but they are not yet executable runtimes. Each additional runtime needs its own Android-compatible engine or compiler integration; the editor will not falsely report unsupported languages as executed.
