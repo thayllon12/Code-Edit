@@ -25,7 +25,7 @@ pub extern "system" fn Java_com_codeedit_app_MainActivity_nativeNormalizeIndent(
 
     let normalized = source
         .lines()
-        .map(|line| line.trim_end_matches([' ', '\t']))
+        .map(|line| line.trim_end_matches(|character| character == ' ' || character == '\t'))
         .collect::<Vec<_>>()
         .join("\n");
 
