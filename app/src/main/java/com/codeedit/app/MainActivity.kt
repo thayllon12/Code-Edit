@@ -180,7 +180,7 @@ class MainActivity : Activity() {
         }
         paint(Regex("\\b(?:${keywords.replace(" ", "|")})\\b"), Color.rgb(255, 92, 102))
         paint(Regex("\\b\\d+(?:\\.\\d+)?\\b"), Color.rgb(215, 165, 255))
-        paint(Regex("\"\"\"(?:[^\"\\\\]|\\\\.)*\"\"\"|'(?:[^'\\\\]|\\\\.)*'"), Color.rgb(120, 205, 145))
+        paint(Regex("""("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')"""), Color.rgb(120, 205, 145))
         val comments = when (extension) { "lua", "luau" -> Regex("--.*"); "py", "sh", "yaml", "yml" -> Regex("#.*"); else -> Regex("//.*") }
         paint(comments, Color.rgb(112, 120, 132))
         applyingHighlight = false
