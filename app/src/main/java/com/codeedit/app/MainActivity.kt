@@ -6,8 +6,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
-import android.view.inputmethod.InputMethodManager
-import android.content.Context
 import android.widget.*
 import android.text.InputType
 
@@ -29,7 +27,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(12, 14, 18)
         window.navigationBarColor = Color.rgb(12, 14, 18)
-        window.decorView.systemUiVisibility = 0
         buildInterface()
     }
 
@@ -56,10 +53,10 @@ class MainActivity : Activity() {
             letterSpacing = 0.08f
         }
         top.addView(brand, LinearLayout.LayoutParams(0, dp(42), 1f))
-
-        val save = toolButton("Save") { saveDocument() }
-        val more = toolButton("⋮") {
-            val popup = PopupMenu(this, it)
+        top.addView(toolButton("Open") { openDocument() })
+        top.addView(toolButton("Save") { saveDocument() })
+        top.addView(toolButton("⋮") { anchor ->
+            val popup = PopupMenu(this, anchor)
             popup.menu.add("Normalize whitespace").setOnMenuItemClickListener {
                 editor.setText(nativeNormalizeIndent(editor.text.toString()))
                 true
@@ -73,9 +70,7 @@ class MainActivity : Activity() {
                 true
             }
             popup.show()
-        }
-        top.addView(save)
-        top.addView(more)
+        })
 
         val fileBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -121,7 +116,6 @@ class MainActivity : Activity() {
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             isSingleLine = false
             setHorizontallyScrolling(true)
-            setTextIsSelectable(true)
         }
         editor.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -151,10 +145,10 @@ class MainActivity : Activity() {
     private fun toolButton(label: String, action: (View) -> Unit): TextView {
         return TextView(this).apply {
             text = label
-            textSize = 14f
+            textSize = 13f
             setTextColor(Color.rgb(110, 170, 255))
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(9), dp(8), dp(9), dp(8))
             setOnClickListener { action(it) }
         }
     }
@@ -165,10 +159,18 @@ class MainActivity : Activity() {
         lineNumbers.text = (1..count).joinToString("\n")
     }
 
+    private fun openDocument() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, 40)
+    }
+
     private fun saveDocument() {
         val intent = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(android.content.Intent.CATEGORY_OPENABLE)
-            type = "text/plain"
+            type = "*/*"
             putExtra(android.content.Intent.EXTRA_TITLE, currentFile)
         }
         startActivityForResult(intent, 41)
@@ -177,12 +179,21 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 41 && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            contentResolver.openOutputStream(uri)?.use {
-                it.write(editor.text.toString().toByteArray(Charsets.UTF_8))
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        when (requestCode) {
+            40 -> {
+                val content = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
+                editor.setText(content)
+                currentFile = uri.lastPathSegment?.substringAfterLast('/') ?: "document.txt"
+                fileLabel.text = currentFile
             }
-            Toast.makeText(this, "File saved", Toast.LENGTH_SHORT).show()
+            41 -> {
+                contentResolver.openOutputStream(uri)?.use {
+                    it.write(editor.text.toString().toByteArray(Charsets.UTF_8))
+                }
+                Toast.makeText(this, "File saved", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
